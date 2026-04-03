@@ -1,13 +1,29 @@
+import { ChevronLeft, ChevronRight, ListFilter, ReceiptText } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Notice } from "@/components/notice";
 import { Status } from "@/components/status";
 import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { fetchAdmin, type Payment } from "@/lib/admin";
 import { formatRupiah, formatTime } from "@/lib/format";
 import { methods, paymentStatuses, providers } from "@/lib/labels";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Pembayaran" };
 
@@ -22,7 +38,7 @@ export default function PaymentsPage({
 }: PageProps<"/payments">) {
   return (
     <>
-      <h1 className="text-3xl font-bold [font-stretch:112%]">Pembayaran</h1>
+      <h1 className="text-2xl font-bold [font-stretch:112%]">Pembayaran</h1>
       <Suspense fallback={<Loading />}>
         <Payments searchParams={searchParams} />
       </Suspense>
@@ -50,32 +66,33 @@ async function Payments({
     <>
       <Form
         action="/payments"
-        className="grid grid-cols-2 items-end gap-3 sm:flex"
+        className="grid grid-cols-2 items-end gap-3 rounded-xl bg-card p-4 ring-1 ring-border lg:flex"
       >
         {filters.map(({ name, label, options }) => (
           <label
             key={name}
-            className="flex min-w-0 flex-col gap-1 text-sm font-medium"
+            className="flex min-w-0 flex-col gap-1.5 text-sm font-medium lg:w-44"
           >
             {label}
-            <select
+            <NativeSelect
               // A field keeps what was chosen before, so another address needs
               // another field. Form itself does not support a key.
               key={query.get(name)}
               name={name}
               defaultValue={query.get(name) ?? ""}
-              className="field h-9"
+              className="w-full font-normal"
             >
-              <option value="">Semua</option>
+              <NativeSelectOption value="">Semua</NativeSelectOption>
               {Object.entries(options).map(([value, text]) => (
-                <option key={value} value={value}>
+                <NativeSelectOption key={value} value={value}>
                   {text}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </label>
         ))}
-        <Button type="submit" className="h-9">
+        <Button type="submit">
+          <ListFilter aria-hidden />
           Terapkan
         </Button>
       </Form>
@@ -108,101 +125,106 @@ async function List({
 
   if (payments.length === 0) {
     return (
-      <div className="flex max-w-md flex-col items-start gap-2">
-        <p className="text-xl font-semibold">
-          {after
+      <Notice
+        icon={ReceiptText}
+        title={
+          after
             ? "Tidak ada pembayaran yang lebih lama"
             : filtered
               ? "Tidak ada pembayaran yang cocok"
-              : "Belum ada pembayaran"}
-        </p>
-        {after || filtered ? (
-          <Link href="/payments" className="underline underline-offset-4">
+              : "Belum ada pembayaran"
+        }
+        text={
+          !after &&
+          !filtered && (
+            <>
+              Pembayaran muncul di sini setelah merchant membuatnya lewat{" "}
+              <code className="font-mono">POST /v1/payments</code>.
+            </>
+          )
+        }
+      >
+        {(after || filtered) && (
+          <Link
+            href="/payments"
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
             Tampilkan semua pembayaran
           </Link>
-        ) : (
-          <p>
-            Pembayaran muncul di sini setelah merchant membuatnya lewat{" "}
-            <code className="font-mono text-sm">POST /v1/payments</code>.
-          </p>
         )}
-      </div>
+      </Notice>
     );
   }
   return (
-    <>
-      <table className="w-full border-collapse text-left">
-        <thead className="border-b-2 border-ink text-sm">
-          <tr>
-            <th className="py-2 pr-4 font-semibold">Pesanan</th>
-            <th className="hidden py-2 pr-4 font-semibold md:table-cell">
-              Dibuat (WIB)
-            </th>
-            <th className="hidden py-2 pr-4 font-semibold md:table-cell">
-              Percobaan
-            </th>
-            <th className="py-2 text-right font-semibold md:pr-8">Jumlah</th>
-            <th className="hidden py-2 font-semibold md:table-cell">Status</th>
-          </tr>
-        </thead>
-        <tbody>
+    <div className="overflow-hidden rounded-xl bg-card ring-1 ring-border">
+      <Table>
+        <TableHeader className="bg-muted/60">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="pl-4">Pesanan</TableHead>
+            <TableHead className="max-xl:hidden">Dibuat (WIB)</TableHead>
+            <TableHead className="max-xl:hidden">Percobaan</TableHead>
+            <TableHead className="text-right max-xl:pr-4">Jumlah</TableHead>
+            <TableHead className="pr-4 pl-6 max-xl:hidden">Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {payments.map((p) => (
-            <tr
-              key={p.id}
-              className="relative border-b border-carbon-deep hover:bg-carbon/50"
-            >
-              <td className="py-3 pr-4 align-top">
+            <TableRow key={p.id} className="relative">
+              <TableCell className="py-2.5 pl-4 whitespace-normal max-xl:align-top">
                 {/* The link covers the whole row. */}
                 <Link
                   href={`/payments/${p.id}`}
-                  className="font-medium wrap-anywhere after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring"
+                  className="font-semibold wrap-anywhere after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
                 >
                   {p.order_reference}
                 </Link>
-                <span className="block text-sm text-ink-soft md:hidden">
+                <span className="mt-1 block text-muted-foreground xl:hidden">
                   {formatTime(p.created_at)}
                 </span>
-              </td>
-              <td className="hidden py-3 pr-4 align-top whitespace-nowrap tabular-nums md:table-cell">
+              </TableCell>
+              <TableCell className="tabular-nums max-xl:hidden">
                 {formatTime(p.created_at)}
-              </td>
-              <td className="hidden py-3 pr-4 align-top md:table-cell">
-                {attemptsOf(p)}
-              </td>
-              <td className="py-3 text-right align-top whitespace-nowrap tabular-nums md:pr-8">
+              </TableCell>
+              <TableCell className="max-xl:hidden">{attemptsOf(p)}</TableCell>
+              <TableCell className="py-2.5 text-right font-medium tabular-nums max-xl:pr-4 max-xl:align-top">
                 {formatRupiah(p.amount_idr)}
-                <span className="mt-1 block md:hidden">
+                <span className="mt-1 block xl:hidden">
                   <Status value={p.status} label={paymentStatuses[p.status]} />
                 </span>
-              </td>
-              <td className="hidden py-3 align-top md:table-cell">
+              </TableCell>
+              <TableCell className="pr-4 pl-6 max-xl:hidden">
                 <Status value={p.status} label={paymentStatuses[p.status]} />
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {(after || more) && (
-        <nav aria-label="Halaman" className="flex gap-3">
+        <nav
+          aria-label="Halaman"
+          className="flex justify-end gap-2 border-t p-3"
+        >
           {after && (
             <Link
               href={pageAfter("")}
-              className={buttonVariants({ variant: "outline", className: "h-9" })}
+              className={cn(buttonVariants({ variant: "outline" }))}
             >
+              <ChevronLeft aria-hidden />
               Terbaru
             </Link>
           )}
           {more && (
             <Link
               href={pageAfter(payments[payments.length - 1].id)}
-              className={buttonVariants({ variant: "outline", className: "h-9" })}
+              className={cn(buttonVariants({ variant: "outline" }))}
             >
               Lebih lama
+              <ChevronRight aria-hidden />
             </Link>
           )}
         </nav>
       )}
-    </>
+    </div>
   );
 }
 
@@ -216,15 +238,18 @@ function attemptsOf(p: Payment) {
 
 function Loading() {
   return (
-    <div role="status">
+    <div
+      role="status"
+      className="overflow-hidden rounded-xl bg-card ring-1 ring-border"
+    >
       <span className="sr-only">Memuat pembayaran</span>
-      <div aria-hidden className="flex flex-col motion-safe:animate-pulse">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="border-b border-carbon-deep py-4">
-            <div className="h-4 w-2/3 bg-carbon" />
-          </div>
-        ))}
-      </div>
+      <div className="h-10 bg-muted/60" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className="flex justify-between border-t px-4 py-3">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-5 w-24" />
+        </div>
+      ))}
     </div>
   );
 }

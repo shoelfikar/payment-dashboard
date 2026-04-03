@@ -1,21 +1,41 @@
-import { cn } from "@/lib/utils";
+import {
+  Ban,
+  CircleCheck,
+  CircleHelp,
+  CircleX,
+  Clock,
+  Send,
+  TimerOff,
+  type LucideIcon,
+} from "lucide-react";
 
-const colors: Record<string, string> = {
-  paid: "border-stamp bg-stamp text-white",
-  unknown: "border-warning text-warning",
-  failed: "border-destructive text-destructive",
+import { Badge } from "@/components/ui/badge";
+import type { AttemptStatus, PaymentStatus } from "@/lib/admin";
+
+const looks: Record<PaymentStatus | AttemptStatus, [LucideIcon, string]> = {
+  open: [Clock, "bg-info-soft text-info"],
+  pending: [Clock, "bg-info-soft text-info"],
+  sending: [Send, "bg-info-soft text-info"],
+  paid: [CircleCheck, "bg-success-soft text-success"],
+  // Not a failure, so it does not look like one.
+  unknown: [CircleHelp, "bg-warning-soft text-warning"],
+  failed: [CircleX, "bg-danger-soft text-danger"],
+  expired: [TimerOff, "bg-muted text-muted-foreground"],
+  not_created: [Ban, "bg-muted text-muted-foreground"],
 };
 
-/** The label says it all. The color only helps to scan a list. */
-export function Status({ value, label }: { value: string; label: string }) {
+export function Status({
+  value,
+  label,
+}: {
+  value: PaymentStatus | AttemptStatus;
+  label: string;
+}) {
+  const [Icon, look] = looks[value];
   return (
-    <span
-      className={cn(
-        "inline-block rounded-sm border px-2 py-0.5 text-sm font-medium whitespace-nowrap",
-        colors[value] ?? "border-carbon-deep text-ink-soft",
-      )}
-    >
+    <Badge className={`h-6 px-2.5 ${look}`}>
+      <Icon aria-hidden />
       {label}
-    </span>
+    </Badge>
   );
 }

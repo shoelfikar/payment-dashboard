@@ -4,26 +4,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Copy paper, blue-black ink and the violet of a stamp pad. */
+/* Colors for a status. Each pair has a contrast of at least 4.5:1. */
 @theme {
-  --color-carbon: #e1e8f2;
-  --color-carbon-deep: #b9c6da;
-  --color-ink: #16213e;
-  --color-ink-soft: #4d5a73;
-  --color-stamp: #4b2bb8;
-  --color-warning: #8a4b00;
-  --animate-stamp: stamp 0.25s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  --color-success: #166534;
+  --color-success-soft: #dcfce7;
+  --color-warning: #854d0e;
+  --color-warning-soft: #fef3c7;
+  --color-danger: #991b1b;
+  --color-danger-soft: #fee2e2;
+  --color-info: #1e3a5f;
+  --color-info-soft: #dfeaf7;
+  --animate-pop: pop 0.25s ease-out both;
 
-  @keyframes stamp {
+  @keyframes pop {
     from {
       opacity: 0;
-      scale: 1.7;
+      scale: 0.8;
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-stamp {
+  .animate-pop {
     animation: none;
   }
 }
@@ -73,76 +75,38 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: #16213e;
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #4b2bb8;
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: #e1e8f2;
-  --muted-foreground: #4d5a73;
-  --accent: #e1e8f2;
-  --accent-foreground: #16213e;
-  --destructive: #b3261e;
-  --border: #b9c6da;
-  --input: #4d5a73;
-  --ring: #4b2bb8;
+  --background: #f3f5f8;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1e3a5f;
+  --primary-foreground: #ffffff;
+  --secondary: #e9eef5;
+  --secondary-foreground: #0f172a;
+  --muted: #e9eef5;
+  --muted-foreground: #475569;
+  --accent: #e9eef5;
+  --accent-foreground: #0f172a;
+  --destructive: #b91c1c;
+  --border: #d5dde8;
+  --input: #64748b;
+  --ring: #2563eb;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
-@utility field {
-  @apply w-full rounded-md border border-ink-soft bg-background px-3 text-base font-normal outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40;
+  --sidebar: #1e3a5f;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #1e3a5f;
+  --sidebar-accent: #33527a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #33527a;
+  --sidebar-ring: #ffffff;
 }
 
 @layer base {
@@ -154,5 +118,9 @@
   }
   html {
     @apply font-sans;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
   }
 }

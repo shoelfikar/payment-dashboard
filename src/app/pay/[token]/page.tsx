@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { fetchCheckout, type Checkout } from "@/lib/checkout";
 
+import { LoadingSlip } from "./loading-slip";
 import { PaymentSlip } from "./payment-slip";
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function PayPage({ params }: PageProps<"/pay/[token]">) {
   return (
-    <Suspense fallback={<p className="text-ink-soft">Memuat pembayaran</p>}>
+    <Suspense fallback={<LoadingSlip />}>
       <Load params={params} />
     </Suspense>
   );
