@@ -2,7 +2,16 @@
 
 Dashboard admin dan halaman bayar untuk Payment Orchestration Gateway. Repository ini dipasang sebagai submodule di [payment-platform](https://github.com/shoelfikar/payment-platform), yang memuat dokumentasi dan cara menjalankan seluruh sistem.
 
-Yang sudah ada adalah halaman bayar QRIS di `/pay/<token>`. Halaman ini memeriksa status tiap 3 detik lewat server Next.js, sehingga browser tidak memanggil `gateway-service` langsung. Dashboard admin belum ada.
+| Halaman | Isi |
+|---|---|
+| `/login` | Masuk dengan email dan password |
+| `/payments` | Daftar pembayaran dengan filter status, metode, dan provider |
+| `/payments/<id>` | Detail pembayaran dan riwayat percobaannya |
+| `/pay/<token>` | Halaman bayar QRIS untuk pelanggan, dengan status yang diperiksa tiap 3 detik |
+
+Browser hanya memanggil server Next.js, dan server itu yang memanggil `gateway-service`. Sesi admin disimpan di cookie `HttpOnly`, sehingga JavaScript di halaman tidak bisa membacanya.
+
+Buat admin dengan `make admin EMAIL=<email>` di payment-platform. Build produksi mengirim cookie sesi hanya lewat HTTPS. Chrome dan Firefox mengecualikan `localhost`, tetapi Safari tidak.
 
 `GATEWAY_URL` adalah alamat `gateway-service`. Nilai bawaannya `http://localhost:18080`.
 
