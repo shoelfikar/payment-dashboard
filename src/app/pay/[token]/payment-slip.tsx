@@ -4,17 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 
 import type { Checkout } from "@/lib/checkout";
-
-const rupiah = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "IDR",
-  maximumFractionDigits: 0,
-});
-const deadline = new Intl.DateTimeFormat("id-ID", {
-  dateStyle: "long",
-  timeStyle: "short",
-  timeZone: "Asia/Jakarta",
-});
+import { formatDeadline, formatRupiah } from "@/lib/format";
 
 const messages: Record<Checkout["state"], { title: string; text: string }> = {
   ready: {
@@ -63,7 +53,7 @@ export function PaymentSlip({
   }
 
   const { state } = checkout;
-  const amount = rupiah.format(checkout.amount_idr);
+  const amount = formatRupiah(checkout.amount_idr);
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_22rem] md:grid-rows-2 md:gap-x-16">
       <div className="flex min-w-0 flex-col gap-6 md:self-end">
@@ -116,7 +106,7 @@ export function PaymentSlip({
           <>
             {/* Browsers and Node may write the same date differently. */}
             <p suppressHydrationWarning>
-              Bayar sebelum {deadline.format(new Date(checkout.expires_at))} WIB
+              Bayar sebelum {formatDeadline(checkout.expires_at)}
             </p>
             <p className="mt-3 text-ink-soft md:hidden">
               Membayar dari ponsel ini? Simpan tangkapan layar, lalu pilih
