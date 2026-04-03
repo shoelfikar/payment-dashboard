@@ -1,29 +1,25 @@
-import Link from "next/link";
+import { Brand } from "@/components/brand";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 
-import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui/button";
+import { AppSidebar } from "./app-sidebar";
 
 export default function AdminLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
-      <header className="bg-carbon">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-3">
-          <Link
-            href="/payments"
-            className="rounded-sm font-bold [font-stretch:112%]"
-          >
-            Payment Gateway
-          </Link>
-          <form action={logout}>
-            <Button type="submit" variant="ghost" className="h-9">
-              Keluar
-            </Button>
-          </form>
-        </div>
+    <SidebarProvider className="max-md:flex-col">
+      <AppSidebar />
+      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-sidebar px-2 text-sidebar-foreground md:hidden">
+        <SidebarTrigger className="size-11 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground [&_svg]:size-5!" />
+        <Brand />
       </header>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-5 py-8">
-        {children}
-      </main>
-    </>
+      <SidebarInset className="min-w-0">
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-4 py-6 md:px-8 md:py-8">
+          {children}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

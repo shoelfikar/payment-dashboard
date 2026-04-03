@@ -1,8 +1,15 @@
+import { SearchX } from "lucide-react";
+
+import { Notice } from "@/components/notice";
+
 export default function NotFound() {
   return (
-    <div className="flex max-w-md flex-col gap-2 p-5">
-      <h1 className="text-2xl font-bold">Halaman tidak ditemukan</h1>
-      <p>Periksa lagi alamatnya, atau kembali ke halaman sebelumnya.</p>
-    </div>
+    <main className="flex flex-1 flex-col p-5">
+      <Notice
+        icon={SearchX}
+        title={<h1>Halaman tidak ditemukan</h1>}
+        text="Periksa lagi alamatnya, atau kembali ke halaman sebelumnya."
+      />
+    </main>
   );
 }
