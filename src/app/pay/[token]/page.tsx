@@ -9,7 +9,7 @@ import { PaymentSlip } from "./payment-slip";
 
 export const metadata: Metadata = {
   title: "Bayar pesanan",
-  description: "Bayar pesanan Anda dengan QRIS",
+  description: "Selesaikan pembayaran pesanan Anda",
   robots: { index: false, follow: false },
 };
 
