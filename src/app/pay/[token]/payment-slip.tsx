@@ -4,6 +4,7 @@ import {
   CircleCheck,
   CircleX,
   CloudOff,
+  Landmark,
   LoaderCircle,
   ScanLine,
   TimerOff,
@@ -16,10 +17,11 @@ import { Notice } from "@/components/notice";
 import type { Checkout } from "@/lib/checkout";
 import { formatDeadline, formatRupiah } from "@/lib/format";
 
-const messages: Record<
-  Checkout["state"],
-  { title: string; text: string; icon: LucideIcon; look: string }
-> = {
+import { VirtualAccount, VirtualAccountSkeleton } from "./virtual-account";
+
+type Message = { title: string; text: string; icon: LucideIcon; look: string };
+
+const messages: Record<Checkout["state"], Message> = {
   ready: {
     title: "Pindai untuk membayar",
     text: "Buka aplikasi bank atau e-wallet, pilih QRIS, lalu pindai kode ini.",
@@ -40,7 +42,7 @@ const messages: Record<
   },
   expired: {
     title: "Waktu bayar sudah habis",
-    text: "Jangan bayar dengan kode lama. Kalau Anda sudah membayar, halaman ini berubah setelah pembayarannya tercatat.",
+    text: "Jangan bayar dengan kode atau nomor lama. Kalau Anda sudah membayar, halaman ini berubah setelah pembayarannya tercatat.",
     icon: TimerOff,
     look: "bg-muted text-muted-foreground",
   },
@@ -49,6 +51,21 @@ const messages: Record<
     text: "Hubungi penjual dan sebutkan nomor pesanan Anda.",
     icon: CircleX,
     look: "bg-danger-soft text-danger",
+  },
+};
+
+const vaMessages: Partial<typeof messages> = {
+  ready: {
+    title: "Transfer untuk membayar",
+    text: "Buka aplikasi atau ATM BCA, pilih transfer ke BCA Virtual Account, lalu masukkan nomor ini. Jumlahnya harus tepat.",
+    icon: Landmark,
+    look: "bg-info-soft text-info",
+  },
+  preparing: {
+    title: "Menyiapkan virtual account",
+    text: "Nomor muncul di sini tanpa memuat ulang halaman.",
+    icon: LoaderCircle,
+    look: "bg-info-soft text-info",
   },
 };
 
@@ -76,9 +93,11 @@ export function PaymentSlip({
     );
   }
 
-  const { state } = checkout;
+  const { state, virtual_account: account } = checkout;
+  const isVA = checkout.method === "va";
   const amount = formatRupiah(checkout.amount_idr);
-  const { title, text, icon: Icon, look } = messages[state];
+  const { title, text, icon: Icon, look } =
+    (isVA && vaMessages[state]) || messages[state];
   const hasCode = state !== "expired" && state !== "unavailable";
   return (
     <div
@@ -110,8 +129,13 @@ export function PaymentSlip({
         </div>
       </div>
       {hasCode && (
-        <div className="aspect-square w-full max-w-80 justify-self-center md:col-start-2 md:row-span-4 md:row-start-1">
-          {state === "ready" && (
+        <div
+          className={`w-full justify-self-center md:col-start-2 md:row-span-4 md:row-start-1 ${
+            isVA ? "self-center" : "aspect-square max-w-80"
+          }`}
+        >
+          {state === "ready" && account && <VirtualAccount {...account} />}
+          {state === "ready" && !account && (
             <QRCodeSVG
               value={checkout.qr_string ?? ""}
               title={`Kode QRIS untuk membayar ${amount}`}
@@ -120,7 +144,8 @@ export function PaymentSlip({
               className="size-full rounded-xl ring-1 ring-border"
             />
           )}
-          {state === "preparing" && <EmptyCode />}
+          {state === "preparing" &&
+            (isVA ? <VirtualAccountSkeleton /> : <EmptyCode />)}
           {state === "paid" && (
             // The text beside it already says this.
             <div
@@ -148,10 +173,12 @@ export function PaymentSlip({
             <p suppressHydrationWarning className="font-medium text-balance">
               Bayar sebelum {formatDeadline(checkout.expires_at)}
             </p>
-            <p className="mt-3 text-muted-foreground md:hidden">
-              Membayar dari ponsel ini? Simpan tangkapan layar, lalu pilih
-              gambarnya dari galeri di aplikasi Anda.
-            </p>
+            {!isVA && (
+              <p className="mt-3 text-muted-foreground md:hidden">
+                Membayar dari ponsel ini? Simpan tangkapan layar, lalu pilih
+                gambarnya dari galeri di aplikasi Anda.
+              </p>
+            )}
           </>
         )}
       </div>

@@ -8,7 +8,10 @@ export type Checkout = {
   order_reference: string;
   amount_idr: number;
   expires_at: string;
+  /** Set for ready and preparing. */
+  method?: "qris" | "va";
   qr_string?: string;
+  virtual_account?: { bank: string; number: string };
 };
 
 export function fetchCheckout(token: string): Promise<Response> {
