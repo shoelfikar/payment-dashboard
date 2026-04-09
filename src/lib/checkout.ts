@@ -7,10 +7,10 @@ export type Checkout = {
   state: "paid" | "ready" | "preparing" | "unavailable" | "expired";
   order_reference: string;
   amount_idr: number;
-  /** For ready, when the code or link ends. */
+  /** For ready, when the code, link or OVO request ends. */
   expires_at: string;
   /** Set for ready and preparing. */
-  method?: "qris" | "va" | "dana" | "shopeepay";
+  method?: "qris" | "va" | "ovo" | "dana" | "shopeepay";
   qr_string?: string;
   virtual_account?: { bank: string; number: string };
   /** A page of the wallet, or an address that opens its app. */
