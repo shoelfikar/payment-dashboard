@@ -7,6 +7,7 @@ import {
   Landmark,
   LoaderCircle,
   ScanLine,
+  Smartphone,
   TimerOff,
   Wallet as WalletIcon,
   type LucideIcon,
@@ -19,6 +20,7 @@ import type { Checkout } from "@/lib/checkout";
 import { formatDeadline, formatRupiah } from "@/lib/format";
 import { methods } from "@/lib/labels";
 
+import { OvoSteps } from "./ovo";
 import { VirtualAccount, VirtualAccountSkeleton } from "./virtual-account";
 import { Wallet, WalletSkeleton } from "./wallet";
 
@@ -67,6 +69,22 @@ const vaMessages: Partial<typeof messages> = {
   preparing: {
     title: "Menyiapkan virtual account",
     text: "Nomor muncul di sini tanpa memuat ulang halaman.",
+    icon: LoaderCircle,
+    look: "bg-info-soft text-info",
+  },
+};
+
+const ovoMessages: Partial<typeof messages> = {
+  ready: {
+    title: "Setujui di aplikasi OVO",
+    text: "Kami sudah mengirim permintaan pembayaran ke ponsel Anda. Status di halaman ini berubah sendiri setelah Anda membayar.",
+    icon: Smartphone,
+    look: "bg-info-soft text-info",
+  },
+  // OVO may have asked the customer although its answer to us got lost.
+  preparing: {
+    title: "Menghubungi OVO",
+    text: "Kalau permintaan pembayaran sudah muncul di ponsel Anda, setujui di sana. Status di halaman ini berubah sendiri.",
     icon: LoaderCircle,
     look: "bg-info-soft text-info",
   },
@@ -129,11 +147,15 @@ export function PaymentSlip({
   const { state, virtual_account: account } = checkout;
   const isVA = checkout.method === "va";
   const isQRIS = checkout.method === "qris";
+  const isOVO = checkout.method === "ovo";
   const wallet =
-    checkout.method && !isVA && !isQRIS ? methods[checkout.method] : null;
+    checkout.method && !isVA && !isQRIS && !isOVO
+      ? methods[checkout.method]
+      : null;
   const amount = formatRupiah(checkout.amount_idr);
   const { title, text, icon: Icon, look } =
     (isVA && vaMessages[state]) ||
+    (isOVO && ovoMessages[state]) ||
     (wallet && walletMessages(wallet, returned)[state]) ||
     messages[state];
   const hasCode = state !== "expired" && state !== "unavailable";
@@ -169,9 +191,10 @@ export function PaymentSlip({
       {hasCode && (
         <div
           className={`w-full justify-self-center md:col-start-2 md:row-span-4 md:row-start-1 ${
-            isVA || wallet ? "self-center" : "aspect-square max-w-80"
+            isVA || isOVO || wallet ? "self-center" : "aspect-square max-w-80"
           }`}
         >
+          {isOVO && <OvoSteps amount={amount} />}
           {state === "ready" && account && <VirtualAccount {...account} />}
           {state === "ready" && wallet && (
             <Wallet
@@ -190,6 +213,7 @@ export function PaymentSlip({
             />
           )}
           {state === "preparing" &&
+            !isOVO &&
             (isVA ? (
               <VirtualAccountSkeleton />
             ) : wallet ? (
@@ -222,7 +246,8 @@ export function PaymentSlip({
           <>
             {/* Browsers and Node may write the same date differently. */}
             <p suppressHydrationWarning className="font-medium text-balance">
-              Bayar sebelum {formatDeadline(checkout.expires_at)}
+              {isOVO ? "Setujui" : "Bayar"} sebelum{" "}
+              {formatDeadline(checkout.expires_at)}
             </p>
             {isQRIS && (
               <p className="mt-3 text-muted-foreground md:hidden">
