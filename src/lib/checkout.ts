@@ -15,6 +15,10 @@ export type Checkout = {
   virtual_account?: { bank: string; number: string };
   /** A page of the wallet, or an address that opens its app. */
   redirect_url?: string;
+  /** Until then, OVO blocks every other method. */
+  locked_until?: string;
+  /** Comes with locked_until. */
+  server_time?: string;
 };
 
 export function fetchCheckout(token: string): Promise<Response> {
