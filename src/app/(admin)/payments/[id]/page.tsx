@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Code, Facts } from "@/components/facts";
 import { Status } from "@/components/status";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -13,16 +14,25 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { fetchAdmin, type Attempt, type Payment } from "@/lib/admin";
+import {
+  fetchAdmin,
+  type Attempt,
+  type Payment,
+  type Refund,
+} from "@/lib/admin";
 import { formatExact, formatRupiah } from "@/lib/format";
 import {
   attemptStatuses,
   explainAttempt,
+  explainRefund,
   methods,
   paymentStatuses,
   providers,
+  refundStatuses,
 } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+
+import { DecideRefundButton, RefundButton } from "../../action-dialog";
 
 export const metadata: Metadata = { title: "Detail pembayaran" };
 
@@ -53,7 +63,7 @@ async function Detail({ params }: Pick<PageProps<"/payments/[id]">, "params">) {
     <>
       <Card className="[--card-spacing:--spacing(5)]">
         <CardHeader className="max-sm:grid-cols-1!">
-          <h1 className="font-medium wrap-anywhere text-muted-foreground">
+          <h1 tabIndex={-1} className="font-medium wrap-anywhere text-muted-foreground">
             Pesanan {p.order_reference}
           </h1>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -104,7 +114,7 @@ async function Detail({ params }: Pick<PageProps<"/payments/[id]">, "params">) {
                   {i + 1}
                 </span>
                 <div className="min-w-0 pt-1">
-                  <AttemptDetail a={a} payment={p.status} />
+                  <AttemptDetail a={a} payment={p} />
                 </div>
               </li>
             ))}
@@ -120,8 +130,12 @@ function AttemptDetail({
   payment,
 }: {
   a: Attempt;
-  payment: Payment["status"];
+  payment: Payment;
 }) {
+  const refunds = payment.refunds.filter((f) => f.attempt_id === a.id);
+  const settled = refunds.every((f) =>
+    ["succeeded", "failed"].includes(f.status),
+  );
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -130,7 +144,7 @@ function AttemptDetail({
         </h3>
         <Status value={a.status} label={attemptStatuses[a.status]} />
       </div>
-      <p className="max-w-prose text-base">{explainAttempt(a, payment)}</p>
+      <p className="max-w-prose text-base">{explainAttempt(a, payment.status)}</p>
       <Facts
         facts={[
           ["Dikirim", formatExact(a.created_at)],
@@ -146,29 +160,68 @@ function AttemptDetail({
           ],
         ]}
       />
+      {refunds.map((f) => (
+        <RefundDetail key={f.id} f={f} a={a} payment={payment.id} />
+      ))}
+      {settled && a.refundable_idr > 0 && (
+        <div>
+          <RefundButton
+            payment={payment.id}
+            attempt={a.id}
+            left={a.refundable_idr}
+            provider={providers[a.provider]}
+          />
+        </div>
+      )}
     </div>
   );
 }
 
-type Fact = [name: string, value: React.ReactNode];
-
-function Facts({ facts }: { facts: (Fact | "" | false | undefined)[] }) {
+function RefundDetail({
+  f,
+  a,
+  payment,
+}: {
+  f: Refund;
+  a: Attempt;
+  payment: string;
+}) {
   return (
-    <dl className="flex flex-wrap gap-x-10 gap-y-3">
-      {facts
-        .filter((fact) => !!fact)
-        .map(([name, value]) => (
-          <div key={name} className="min-w-0">
-            <dt className="text-muted-foreground">{name}</dt>
-            <dd className="mt-0.5 tabular-nums">{value}</dd>
-          </div>
-        ))}
-    </dl>
+    <section className="flex flex-col gap-3 rounded-lg border p-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h4 className="font-semibold tabular-nums">
+          Refund {formatRupiah(f.amount_idr)}
+        </h4>
+        <Status value={f.status} label={refundStatuses[f.status]} />
+      </div>
+      <p className="max-w-prose">{explainRefund(f)}</p>
+      <Facts
+        facts={[
+          ["Dibuat", formatExact(f.created_at)],
+          ["Reference ID", <Code key="r">{f.reference_id}</Code>],
+          f.decision && ["Diputuskan", formatExact(f.decision.decided_at)],
+          f.decision && [
+            "Diputuskan admin",
+            <Code key="a">{f.decision.admin_id}</Code>,
+          ],
+        ]}
+      />
+      {f.decision && (
+        <p className="max-w-prose wrap-anywhere whitespace-pre-line">
+          Catatan: {f.decision.note}
+        </p>
+      )}
+      {f.status === "needs_review" && (
+        <div>
+          <DecideRefundButton
+            payment={payment}
+            refund={f.id}
+            provider={providers[a.provider]}
+          />
+        </div>
+      )}
+    </section>
   );
-}
-
-function Code({ children }: { children: string }) {
-  return <code className="font-mono wrap-anywhere">{children}</code>;
 }
 
 function Loading() {

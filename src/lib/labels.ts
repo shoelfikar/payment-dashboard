@@ -1,4 +1,11 @@
-import type { Attempt, AttemptStatus, PaymentStatus } from "./admin";
+import type {
+  Attempt,
+  AttemptStatus,
+  PaymentStatus,
+  Refund,
+  RefundStatus,
+  Review,
+} from "./admin";
 
 export const paymentStatuses: Record<PaymentStatus, string> = {
   open: "Menunggu bayar",
@@ -14,6 +21,20 @@ export const attemptStatuses: Record<AttemptStatus, string> = {
   failed: "Gagal",
   expired: "Kedaluwarsa",
   not_created: "Tidak dibuat",
+};
+
+export const refundStatuses: Record<RefundStatus, string> = {
+  sending: "Sedang dikirim",
+  unknown: "Belum diketahui",
+  pending: "Diproses provider",
+  succeeded: "Berhasil",
+  failed: "Gagal",
+  needs_review: "Perlu keputusan",
+};
+
+export const reviewReasons: Record<Review["reason"], string> = {
+  extra_payment: "Pesanan ini sudah lunas dengan pembayaran lain.",
+  wrong_amount: "Jumlahnya berbeda dari tagihan.",
 };
 
 export const methods: Record<string, string> = {
@@ -60,4 +81,22 @@ export function explainAttempt(a: Attempt, payment: PaymentStatus): string {
         ? found + "Uang dari percobaan ini sudah diterima."
         : found + "Uang diterima, tetapi jumlahnya berbeda dari pesanan.";
   }
+}
+
+export function explainRefund(f: Refund): string {
+  if (f.decision) {
+    return f.status === "succeeded"
+      ? "Admin menyatakan uangnya sudah dikembalikan."
+      : "Admin menyatakan uangnya tidak dikembalikan.";
+  }
+  return {
+    sending: "Permintaan sedang dikirim ke provider.",
+    unknown:
+      "Jawaban provider tidak sampai. Sistem mencocokkannya dengan daftar refund di provider, dan tidak mengirimnya lagi.",
+    pending: "Provider sedang mengembalikan uangnya.",
+    succeeded: "Uang sudah dikembalikan ke pelanggan.",
+    failed: "Provider tidak mengembalikan uangnya.",
+    needs_review:
+      "Refund ini tidak ada di daftar provider setelah 24 jam, jadi admin perlu memutuskan hasilnya.",
+  }[f.status];
 }

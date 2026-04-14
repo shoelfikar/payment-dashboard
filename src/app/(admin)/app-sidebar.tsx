@@ -8,6 +8,8 @@ import {
   ScrollText,
 } from "lucide-react";
 import Link from "next/link";
+import { useSelectedLayoutSegment } from "next/navigation";
+import { Suspense } from "react";
 
 import { logout } from "@/app/login/actions";
 import { Brand } from "@/components/brand";
@@ -23,14 +25,40 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
+const pages = [
+  { segment: "payments", name: "Pembayaran", icon: ReceiptText },
+  { segment: "reviews", name: "Tinjauan", icon: ClipboardList },
+];
 const planned = [
-  { name: "Tinjauan", icon: ClipboardList },
   { name: "Provider", icon: Plug },
   { name: "Audit log", icon: ScrollText },
 ];
 
-export function AppSidebar() {
+function Pages({ active }: { active?: string | null }) {
   const { setOpenMobile } = useSidebar();
+  return pages.map(({ segment, name, icon: Icon }) => (
+    <SidebarMenuItem key={segment}>
+      <SidebarMenuButton
+        isActive={segment === active}
+        // Also on the pages below it.
+        aria-current={segment === active ? "true" : undefined}
+        className="px-3"
+        render={
+          <Link href={`/${segment}`} onClick={() => setOpenMobile(false)} />
+        }
+      >
+        <Icon aria-hidden />
+        <span>{name}</span>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  ));
+}
+
+function ActivePages() {
+  return <Pages active={useSelectedLayoutSegment()} />;
+}
+
+export function AppSidebar() {
   return (
     <Sidebar>
       <nav aria-label="Menu utama" className="flex h-full flex-col">
@@ -40,23 +68,10 @@ export function AppSidebar() {
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu className="gap-1">
-              <SidebarMenuItem>
-                {/* Every page belongs to it, until there is a second one. */}
-                <SidebarMenuButton
-                  isActive
-                  aria-current="true"
-                  className="px-3"
-                  render={
-                    <Link
-                      href="/payments"
-                      onClick={() => setOpenMobile(false)}
-                    />
-                  }
-                >
-                  <ReceiptText aria-hidden />
-                  <span>Pembayaran</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {/* The build does not know the address of /payments/<id>. */}
+              <Suspense fallback={<Pages />}>
+                <ActivePages />
+              </Suspense>
               {planned.map(({ name, icon: Icon }) => (
                 <SidebarMenuItem key={name}>
                   <SidebarMenuButton
