@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   ClipboardList,
   LogOut,
   Plug,
@@ -86,6 +87,14 @@ export function AppSidebar() {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              <SidebarMenuItem>
+                {/* A full page load, because the styles of Scalar would stay
+                    on the pages opened after it. */}
+                <SidebarMenuButton className="px-3" render={<a href="/docs" />}>
+                  <BookOpen aria-hidden />
+                  <span>Dokumentasi API</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
