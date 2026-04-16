@@ -16,7 +16,11 @@ Browser hanya memanggil server Next.js, dan server itu yang memanggil `gateway-s
 
 Formulir refund membuat satu `Idempotency-Key` saat dibuka. Klik ganda dan pengiriman ulang dari formulir itu menghasilkan satu refund. Tombolnya hanya ada jika `gateway-service` menyebut uangnya masih bisa dikembalikan.
 
-Halaman `/docs` hanya terbuka setelah login. Halaman itu tidak memuat berkas dari host lain. Tombol untuk mencoba permintaan belum ada.
+Halaman `/docs` hanya terbuka setelah login. Halaman itu tidak memuat berkas dari host lain.
+
+Tombol **Coba** mengirim permintaan sungguhan ke `gateway-service` lewat rute `/docs/try`. Permintaan memakai API key atau token admin yang diketik di halaman itu, dan keduanya hilang setelah halaman dimuat ulang. Rute itu meminta sesi dashboard yang masih berlaku, hanya meneruskan endpoint yang ada di `openapi.yaml`, dan tidak pernah meneruskan cookie sesi.
+
+`patches/` memuat tiga perbaikan kecil untuk Scalar: dua atribut ARIA yang salah, dan kolom token yang tertutup saat jendela dibuka. Periksa lagi apakah masih dibutuhkan saat Scalar diperbarui.
 
 Buat admin dengan `make admin EMAIL=<email>` di payment-platform. Build produksi mengirim cookie sesi hanya lewat HTTPS. Chrome dan Firefox mengecualikan `localhost`, tetapi Safari tidak.
 
