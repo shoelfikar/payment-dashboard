@@ -14,6 +14,7 @@
   --scalar-color-accent: var(--primary);
   --scalar-button-1: var(--primary);
   --scalar-button-1-color: var(--primary-foreground);
+  --scalar-button-1-hover: var(--sidebar-accent);
   --scalar-link-color: var(--primary);
   --scalar-focus-color: var(--ring);
 
@@ -48,4 +49,21 @@
 
 .light-mode .scalar-card-checkbox-checkmark {
   box-shadow: inset 0 0 0 1px var(--input);
+}
+
+/* The buttons of the request window lie on top of the bar of this page. */
+body:has(dialog.scalar-client[open]) nav[aria-label="Menu utama"] > * {
+  visibility: hidden;
+}
+/* It opens the API without the token, so it only ever shows a 401. */
+dialog.scalar-client button[aria-label="Buka di browser"] {
+  display: none;
+}
+@media (width < 1024px) {
+  dialog.scalar-client .app-exit-button,
+  dialog.scalar-client .scalar-sidebar-toggle--overlay {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+  }
 }

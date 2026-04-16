@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@scalar/api-client@3.33.1': 8e6e5ee1c81a89034d7939d4f5f2a6df8e8574b189ce1bde02647440a0596ff5
+
 importers:
 
   .:
@@ -4613,7 +4616,7 @@ snapshots:
   '@scalar/agent-chat@0.12.69(tailwindcss@4.3.3)(typescript@5.9.3)(zod@4.6.7)':
     dependencies:
       '@ai-sdk/vue': 4.0.195(vue@3.5.48(typescript@5.9.3))(zod@4.6.7)
-      '@scalar/api-client': 3.33.1(tailwindcss@4.3.3)(typescript@5.9.3)
+      '@scalar/api-client': 3.33.1(patch_hash=8e6e5ee1c81a89034d7939d4f5f2a6df8e8574b189ce1bde02647440a0596ff5)(tailwindcss@4.3.3)(typescript@5.9.3)
       '@scalar/components': 0.38.5(tailwindcss@4.3.3)(typescript@5.9.3)
       '@scalar/helpers': 0.21.5
       '@scalar/icons': 0.7.13(typescript@5.9.3)
@@ -4642,7 +4645,7 @@ snapshots:
       - typescript
       - zod
 
-  '@scalar/api-client@3.33.1(tailwindcss@4.3.3)(typescript@5.9.3)':
+  '@scalar/api-client@3.33.1(patch_hash=8e6e5ee1c81a89034d7939d4f5f2a6df8e8574b189ce1bde02647440a0596ff5)(tailwindcss@4.3.3)(typescript@5.9.3)':
     dependencies:
       '@headlessui/tailwindcss': 0.2.2(tailwindcss@4.3.3)
       '@headlessui/vue': 1.7.23(vue@3.5.48(typescript@5.9.3))
@@ -4717,7 +4720,7 @@ snapshots:
     dependencies:
       '@headlessui/vue': 1.7.23(vue@3.5.48(typescript@5.9.3))
       '@scalar/agent-chat': 0.12.69(tailwindcss@4.3.3)(typescript@5.9.3)(zod@4.6.7)
-      '@scalar/api-client': 3.33.1(tailwindcss@4.3.3)(typescript@5.9.3)
+      '@scalar/api-client': 3.33.1(patch_hash=8e6e5ee1c81a89034d7939d4f5f2a6df8e8574b189ce1bde02647440a0596ff5)(tailwindcss@4.3.3)(typescript@5.9.3)
       '@scalar/asyncapi-to-markdown': 0.2.25(typescript@5.9.3)
       '@scalar/blocks': 0.14.1(tailwindcss@4.3.3)(typescript@5.9.3)
       '@scalar/components': 0.38.5(tailwindcss@4.3.3)(typescript@5.9.3)

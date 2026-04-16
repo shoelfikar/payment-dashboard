@@ -24,8 +24,6 @@ const shared = {
   hideClientButton: true,
   hideOpenInAiLinks: true,
   showDeveloperTools: "never",
-  // shortcut: the button has no route to gateway-service yet, F9-T5 adds it.
-  hideTestRequestButton: true,
   theme: "none",
   forceDarkModeState: "light",
   hideDarkModeToggle: true,
@@ -36,18 +34,39 @@ const shared = {
   localization: { locale: "id", translations },
 } as const;
 
+/** Sends a request of the page through this server. */
+async function sendTo(api: string, request: Request) {
+  if (!request.url.startsWith(`${api}/`)) {
+    throw new Error(`Permintaan hanya bisa dikirim ke ${api}`);
+  }
+  return fetch(`/docs/try${request.url.slice(api.length)}`, {
+    method: request.method,
+    headers: request.headers,
+    // Browsers do not send the body of a Request again over HTTP/1.1.
+    body: request.method === "POST" ? await request.arrayBuffer() : undefined,
+    signal: request.signal,
+  });
+}
+
 export function Reference({
+  api,
   merchant,
   admin,
 }: {
+  api: string;
   merchant: Record<string, unknown>;
   admin: Record<string, unknown>;
 }) {
+  const both = {
+    ...shared,
+    customFetch: (input: string | URL | Request, init?: RequestInit) =>
+      sendTo(api, new Request(input, init)),
+  };
   return (
     <ApiReference
       configuration={[
-        { ...shared, title: "API merchant", slug: "merchant", content: merchant },
-        { ...shared, title: "API admin", slug: "admin", content: admin },
+        { ...both, title: "API merchant", slug: "merchant", content: merchant },
+        { ...both, title: "API admin", slug: "admin", content: admin },
       ]}
     />
   );
