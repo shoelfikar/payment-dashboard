@@ -1,0 +1,51 @@
+/* The colors and fonts of this dashboard for Scalar. */
+.light-mode {
+  --scalar-custom-header-height: 3.5rem;
+  --scalar-font: var(--font-sans);
+  --scalar-font-code: var(--font-mono);
+
+  --scalar-background-1: var(--card);
+  --scalar-background-2: var(--background);
+  --scalar-background-3: var(--muted);
+  --scalar-border-color: var(--border);
+  --scalar-color-1: var(--foreground);
+  --scalar-color-2: var(--muted-foreground);
+  --scalar-color-3: var(--muted-foreground);
+  --scalar-color-accent: var(--primary);
+  --scalar-button-1: var(--primary);
+  --scalar-button-1-color: var(--primary-foreground);
+  --scalar-link-color: var(--primary);
+  --scalar-focus-color: var(--ring);
+
+  --scalar-color-green: var(--color-success);
+  --scalar-color-red: var(--color-danger);
+  --scalar-color-yellow: var(--color-warning);
+  --scalar-color-orange: var(--color-warning);
+  --scalar-color-blue: #1d4ed8;
+
+  --scalar-sidebar-background-1: var(--sidebar);
+  --scalar-sidebar-color-1: var(--sidebar-foreground);
+  --scalar-sidebar-color-2: var(--sidebar-foreground);
+  --scalar-sidebar-color-active: var(--sidebar-foreground);
+  --scalar-sidebar-border-color: var(--sidebar-border);
+  --scalar-sidebar-item-hover-background: var(--sidebar-accent);
+  --scalar-sidebar-item-hover-color: var(--sidebar-foreground);
+  --scalar-sidebar-item-active-background: var(--sidebar-accent);
+  --scalar-sidebar-search-background: var(--sidebar);
+  --scalar-sidebar-search-border-color: var(--sidebar-foreground);
+  --scalar-sidebar-search-color: var(--sidebar-foreground);
+}
+
+/* These use the colors of the content, which are too dark for the menu. */
+.light-mode .document-selector button[aria-haspopup],
+.light-mode .sidebar-heading-type {
+  color: var(--sidebar-foreground);
+}
+.light-mode .sidebar-heading-type svg {
+  /* Scalar writes this color in the element. */
+  color: inherit !important;
+}
+
+.light-mode .scalar-card-checkbox-checkmark {
+  box-shadow: inset 0 0 0 1px var(--input);
+}

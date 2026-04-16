@@ -109,9 +109,18 @@ export function postAdmin(
   });
 }
 
-export async function fetchAdmin<T>(path: string): Promise<T> {
+async function getAdmin(path: string) {
   const res = await callAdmin(path);
   if (res.status === 404) notFound();
   if (!res.ok) throw new Error(`gateway-service answered ${res.status}`);
-  return res.json();
+  return res;
+}
+
+export async function fetchAdmin<T>(path: string): Promise<T> {
+  return (await getAdmin(path)).json();
+}
+
+/** The OpenAPI document of gateway-service, as YAML. */
+export async function fetchContract() {
+  return (await getAdmin("/openapi.yaml")).text();
 }
