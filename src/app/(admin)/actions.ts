@@ -20,6 +20,7 @@ const errors: Record<string, string> = {
   refund_in_progress: `Refund lain untuk uang ini belum selesai. ${reload}`,
   refund_not_ready: "Provider belum siap mengembalikan uang ini. Coba lagi sebentar.",
   refund_too_large: `Jumlahnya melebihi sisa yang bisa dikembalikan. ${reload}`,
+  full_refund_only: "Provider ini hanya mengembalikan seluruh uangnya. Tulis jumlah penuhnya, lalu kirim lagi.",
   not_refundable: "Uang ini tidak bisa dikembalikan dari sini.",
   handled_outside: "Admin lain sudah menangani uang ini di luar sistem.",
   idempotency_key_reused: `Refund dari formulir ini sudah dibuat dengan jumlah lain. ${reload}`,
