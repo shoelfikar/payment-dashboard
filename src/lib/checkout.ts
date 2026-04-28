@@ -7,7 +7,10 @@ export type Checkout = {
   state: "paid" | "ready" | "preparing" | "unavailable" | "expired";
   order_reference: string;
   amount_idr: number;
-  /** For ready, when the code, link or OVO request ends. */
+  /**
+   * For ready, when the code or link ends. For OVO, when the request on the
+   * phone ends, also for preparing.
+   */
   expires_at: string;
   /** Set for ready and preparing. */
   method?: "qris" | "va" | "ovo" | "dana" | "shopeepay";

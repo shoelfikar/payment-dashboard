@@ -5,7 +5,6 @@ import { formatDuration } from "@/lib/format";
 
 /** Why nothing else can pay this order now, and for how long. */
 export function LockNotice({ msLeft }: { msLeft: number }) {
-  const seconds = useSecondsLeft(msLeft);
   return (
     <div className="flex gap-3 rounded-xl p-4 ring-1 ring-border">
       <Lock aria-hidden className="mt-0.5 size-5 shrink-0" />
@@ -15,20 +14,26 @@ export function LockNotice({ msLeft }: { msLeft: number }) {
           Hasil dari OVO belum pasti. Kunci ini mencegah Anda membayar dua kali.
         </p>
         <p className="font-medium tabular-nums">
-          Kunci berakhir dalam{" "}
-          {/* A timer is not read aloud each second. */}
-          <span role="timer" className="inline-block">
-            {formatDuration(seconds)}
-          </span>
+          Kunci berakhir dalam <TimeLeft msLeft={msLeft} />
         </p>
       </div>
     </div>
   );
 }
 
+export function TimeLeft({ msLeft }: { msLeft: number }) {
+  const seconds = useSecondsLeft(msLeft);
+  return (
+    // A timer is not read aloud each second.
+    <span role="timer" className="inline-block">
+      {formatDuration(seconds)}
+    </span>
+  );
+}
+
 /** Counts without the clock of the device, which may be wrong. */
 function useSecondsLeft(msLeft: number) {
-  const [seconds, setSeconds] = useState(Math.ceil(msLeft / 1000));
+  const [seconds, setSeconds] = useState(Math.max(0, Math.ceil(msLeft / 1000)));
   const end = useRef(Infinity);
 
   useEffect(() => {

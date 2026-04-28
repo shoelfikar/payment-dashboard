@@ -1,10 +1,11 @@
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ChevronLeft, ExternalLink, FlaskConical } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { Code, Facts } from "@/components/facts";
 import { Status } from "@/components/status";
+import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -25,6 +26,7 @@ import {
   attemptStatuses,
   explainAttempt,
   explainRefund,
+  isUntested,
   methods,
   paymentStatuses,
   providers,
@@ -143,8 +145,20 @@ function AttemptDetail({
           {methods[a.method]} lewat {providers[a.provider]}
         </h3>
         <Status value={a.status} label={attemptStatuses[a.status]} />
+        {isUntested(a) && (
+          <Badge variant="outline" className="h-6 px-2.5">
+            <FlaskConical aria-hidden />
+            Belum diuji
+          </Badge>
+        )}
       </div>
       <p className="max-w-prose text-base">{explainAttempt(a, payment.status)}</p>
+      {isUntested(a) && (
+        <p className="max-w-prose text-muted-foreground">
+          {methods[a.method]} lewat {providers[a.provider]} belum pernah diuji
+          sampai lunas di sandbox.
+        </p>
+      )}
       <Facts
         facts={[
           ["Dikirim", formatExact(a.created_at)],
