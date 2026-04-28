@@ -51,6 +51,15 @@ export const providers: Record<string, string> = {
   doku: "DOKU",
 };
 
+/** Payments that we never saw paid in the sandbox of the provider. */
+const untested: Record<string, string[]> = {
+  midtrans: ["qris", "ovo", "dana", "shopeepay"],
+  doku: ["qris"],
+};
+
+export const isUntested = (a: Attempt) =>
+  Boolean(untested[a.provider]?.includes(a.method));
+
 /** What happened to an attempt, for an admin who looks into a problem. */
 export function explainAttempt(a: Attempt, payment: PaymentStatus): string {
   switch (a.status) {

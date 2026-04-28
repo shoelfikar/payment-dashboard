@@ -20,7 +20,7 @@ import type { Checkout } from "@/lib/checkout";
 import { formatDeadline, formatRupiah } from "@/lib/format";
 import { methods } from "@/lib/labels";
 
-import { LockNotice } from "./lock";
+import { LockNotice, TimeLeft } from "./lock";
 import { OvoSteps } from "./ovo";
 import { VirtualAccount, VirtualAccountSkeleton } from "./virtual-account";
 import { Wallet, WalletSkeleton } from "./wallet";
@@ -168,13 +168,15 @@ export function PaymentSlip({
     (isOVO && ovoMessages[state]) ||
     (wallet && walletMessages(wallet, returned)[state]) ||
     messages[state];
+  const msUntil = (time: string) =>
+    Date.parse(time) - Date.parse(checkout.server_time ?? "");
   const hasCode = state !== "expired" && state !== "unavailable";
   return (
     <div
-      className={`mx-auto grid w-full gap-6 rounded-2xl bg-card p-6 ring-1 ring-border md:p-8 ${
+      className={`mx-auto w-full gap-6 rounded-2xl bg-card p-6 ring-1 ring-border md:p-8 ${
         hasCode
-          ? "md:grid-cols-[1fr_20rem] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-12"
-          : "max-w-lg"
+          ? "grid md:grid-cols-[1fr_20rem] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-12"
+          : "flex max-w-lg flex-col"
       }`}
     >
       <div className="flex min-w-0 flex-col gap-6 md:row-start-2">
@@ -197,6 +199,17 @@ export function PaymentSlip({
             <p>{text}</p>
           </div>
         </div>
+        {isOVO && lock && (
+          // A date without seconds says too little about one minute, and on a
+          // phone it must show without scrolling.
+          <p className="font-medium tabular-nums">
+            Setujui dalam{" "}
+            <TimeLeft
+              key={checkout.expires_at}
+              msLeft={msUntil(checkout.expires_at)}
+            />
+          </p>
+        )}
       </div>
       {hasCode && (
         <div
@@ -252,12 +265,11 @@ export function PaymentSlip({
             </p>
           )}
         </div>
-        {state === "ready" && (
+        {state === "ready" && !isOVO && (
           <>
             {/* Browsers and Node may write the same date differently. */}
             <p suppressHydrationWarning className="font-medium text-balance">
-              {isOVO ? "Setujui" : "Bayar"} sebelum{" "}
-              {formatDeadline(checkout.expires_at)}
+              Bayar sebelum {formatDeadline(checkout.expires_at)}
             </p>
             {isQRIS && (
               <p className="mt-3 text-muted-foreground md:hidden">
@@ -269,10 +281,7 @@ export function PaymentSlip({
         )}
         {lock && (
           <div className="mt-4">
-            <LockNotice
-              key={lock}
-              msLeft={Date.parse(lock) - Date.parse(checkout.server_time ?? "")}
-            />
+            <LockNotice key={lock} msLeft={msUntil(lock)} />
           </div>
         )}
       </div>
