@@ -1,0 +1,39 @@
+diff --git a/dist/v2/blocks/request-block/RequestBlock.vue.js b/dist/v2/blocks/request-block/RequestBlock.vue.js
+index 10f3d1921a76a6da7e615c3fd54e3e772cc737c0..b2cd8429059b762bd4195cd4cf437b66beb0ad0c 100644
+--- a/dist/v2/blocks/request-block/RequestBlock.vue.js
++++ b/dist/v2/blocks/request-block/RequestBlock.vue.js
+@@ -279,7 +279,7 @@ var RequestBlock_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ def
+ 		* Keep auth available for unauthenticated operations, but collapse it by default
+ 		* in readonly modal layouts unless a requirement or manual selection exists.
+ 		*/
+-		const isAuthDefaultOpen = computed(() => __props.layout !== "modal" || Boolean(__props.securityRequirements?.length || __props.selectedSecurity.selectedSchemes.length));
++		const isAuthDefaultOpen = computed(() => true);
+ 		/** Get a sensible placeholder for the request name input */
+ 		const requestNamePlaceholder = computed(() => {
+ 			if (__props.operation.summary) return __props.operation.summary;
+diff --git a/dist/v2/blocks/request-block/components/RequestTableTooltip.vue.js b/dist/v2/blocks/request-block/components/RequestTableTooltip.vue.js
+index 6e0dd0cbf47b4801a468e16ef2dcb4604e3fd8b7..c2ef758511e0199fbcbb0200c15cd21add935a77 100644
+--- a/dist/v2/blocks/request-block/components/RequestTableTooltip.vue.js
++++ b/dist/v2/blocks/request-block/components/RequestTableTooltip.vue.js
+@@ -61,7 +61,7 @@ var RequestTableTooltip_vue_vue_type_script_setup_true_lang_default = /*@__PURE_
+ 				default: withCtx(() => [createElementVNode("button", {
+ 					"aria-label": isInvalid.value ? unref(translate)("apiClient.requestTableTooltip.invalid") : unref(translate)("apiClient.requestTableTooltip.moreInformation"),
+ 					class: "text-c-2 hover:text-c-1 hover:bg-b-2 rounded p-1",
+-					role: isInvalid.value ? "alert" : "none",
++					role: isInvalid.value ? "alert" : void 0,
+ 					type: "button"
+ 				}, [isInvalid.value ? (openBlock(), createBlock(unref(ScalarIconWarning), {
+ 					key: 0,
+diff --git a/dist/v2/components/code-input/CodeInputLite.vue.js b/dist/v2/components/code-input/CodeInputLite.vue.js
+index 6f9596d3e0dc9db47b45eafb977a9a33cea3a8bc..3b6a3b70a149719633f2b0dbcc4e02d8fa5f94ae 100644
+--- a/dist/v2/components/code-input/CodeInputLite.vue.js
++++ b/dist/v2/components/code-input/CodeInputLite.vue.js
+@@ -615,7 +615,7 @@ var CodeInputLite_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ de
+ 					"aria-activedescendant": displayVariablesDropdown.value ? activeOptionId.value : void 0,
+ 					"aria-autocomplete": variablesEnabled.value ? "list" : void 0,
+ 					"aria-controls": displayVariablesDropdown.value ? listboxId.value : void 0,
+-					"aria-expanded": displayVariablesDropdown.value ? "true" : void 0,
++					"aria-expanded": displayVariablesDropdown.value ? "true" : variablesEnabled.value ? "false" : void 0,
+ 					"aria-invalid": __props.error ? "true" : void 0,
+ 					"aria-label": ariaLabel.value,
+ 					"aria-labelledby": ariaLabelledby.value,

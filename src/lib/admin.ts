@@ -29,6 +29,46 @@ export type Attempt = {
   reference_id: string;
   provider_transaction_id?: string;
   unknown_at?: string;
+  /** 0 if this money cannot go back from here. */
+  refundable_idr: number;
+};
+
+export type RefundStatus =
+  | "sending"
+  | "unknown"
+  | "pending"
+  | "succeeded"
+  | "failed"
+  | "needs_review";
+
+export type Refund = {
+  id: string;
+  attempt_id: string;
+  amount_idr: number;
+  status: RefundStatus;
+  created_at: string;
+  reference_id: string;
+  decision?: { admin_id: string; note: string; decided_at: string };
+};
+
+/** Money that did not settle its payment. */
+export type Review = {
+  id: string;
+  payment_id: string;
+  order_reference: string;
+  attempt_id: string;
+  method: string;
+  provider: string;
+  provider_transaction_id: string;
+  amount_idr: number;
+  reason: "extra_payment" | "wrong_amount";
+  paid_at: string;
+  done_at?: string;
+  /** Both are missing if refunds ended it. */
+  admin_id?: string;
+  note?: string;
+  refundable_idr: number;
+  refund_in_progress: boolean;
 };
 
 export type Payment = {
@@ -40,17 +80,47 @@ export type Payment = {
   created_at: string;
   expires_at: string;
   attempts: Attempt[];
+  refunds: Refund[];
 };
 
-/** Reads from /v1/admin as the admin of this request. */
-export async function fetchAdmin<T>(path: string): Promise<T> {
+/** Calls /v1/admin as the admin of this request. */
+async function callAdmin(path: string, init?: RequestInit) {
   const token = (await cookies()).get(sessionCookie)?.value;
   if (!token) redirect("/login");
   const res = await callGateway(`/v1/admin${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    ...init,
+    headers: { ...init?.headers, Authorization: `Bearer ${token}` },
   });
   if (res.status === 401) redirect("/login");
+  return res;
+}
+
+export function postAdmin(
+  path: string,
+  body: object,
+  headers?: Record<string, string>,
+) {
+  return callAdmin(path, {
+    method: "POST",
+    body: JSON.stringify(body),
+    headers,
+    // Longer than gateway-service waits for a refund.
+    signal: AbortSignal.timeout(40_000),
+  });
+}
+
+async function getAdmin(path: string) {
+  const res = await callAdmin(path);
   if (res.status === 404) notFound();
   if (!res.ok) throw new Error(`gateway-service answered ${res.status}`);
-  return res.json();
+  return res;
+}
+
+export async function fetchAdmin<T>(path: string): Promise<T> {
+  return (await getAdmin(path)).json();
+}
+
+/** The OpenAPI document of gateway-service, as YAML. */
+export async function fetchContract() {
+  return (await getAdmin("/openapi.yaml")).text();
 }

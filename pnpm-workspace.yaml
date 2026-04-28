@@ -1,3 +1,6 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  vue-demi: false
+patchedDependencies:
+  '@scalar/api-client@3.33.1': patches/@scalar__api-client@3.33.1.patch

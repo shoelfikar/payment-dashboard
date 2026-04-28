@@ -20,6 +20,7 @@ import type { Checkout } from "@/lib/checkout";
 import { formatDeadline, formatRupiah } from "@/lib/format";
 import { methods } from "@/lib/labels";
 
+import { LockNotice } from "./lock";
 import { OvoSteps } from "./ovo";
 import { VirtualAccount, VirtualAccountSkeleton } from "./virtual-account";
 import { Wallet, WalletSkeleton } from "./wallet";
@@ -90,6 +91,14 @@ const ovoMessages: Partial<typeof messages> = {
   },
 };
 
+// OVO stops asking before the lock ends, but its answer may still come.
+const ovoEnded: Message = {
+  title: "Permintaan OVO sudah berakhir",
+  text: "Kami masih memastikan hasilnya. Kalau Anda sudah menyetujui pembayaran, jangan bayar lagi. Status di halaman ini berubah sendiri.",
+  icon: TimerOff,
+  look: "bg-muted text-muted-foreground",
+};
+
 function walletMessages(
   name: string,
   returned: boolean,
@@ -144,7 +153,7 @@ export function PaymentSlip({
     );
   }
 
-  const { state, virtual_account: account } = checkout;
+  const { state, virtual_account: account, locked_until: lock } = checkout;
   const isVA = checkout.method === "va";
   const isQRIS = checkout.method === "qris";
   const isOVO = checkout.method === "ovo";
@@ -154,6 +163,7 @@ export function PaymentSlip({
       : null;
   const amount = formatRupiah(checkout.amount_idr);
   const { title, text, icon: Icon, look } =
+    (lock && state === "unavailable" && ovoEnded) ||
     (isVA && vaMessages[state]) ||
     (isOVO && ovoMessages[state]) ||
     (wallet && walletMessages(wallet, returned)[state]) ||
@@ -257,6 +267,14 @@ export function PaymentSlip({
             )}
           </>
         )}
+        {lock && (
+          <div className="mt-4">
+            <LockNotice
+              key={lock}
+              msLeft={Date.parse(lock) - Date.parse(checkout.server_time ?? "")}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -285,11 +303,15 @@ function useCheckout(token: string, initial: Checkout | null) {
   const [checkout, setCheckout] = useState(initial);
   const [failures, setFailures] = useState(initial ? 0 : 2);
   const state = checkout?.state;
+  const locked = Boolean(checkout?.locked_until);
 
   useEffect(() => {
     if (state === "paid") return;
     // Money can still arrive in the other two states, but rarely does.
-    const wait = state === "expired" || state === "unavailable" ? 30_000 : 3_000;
+    const wait =
+      !locked && (state === "expired" || state === "unavailable")
+        ? 30_000
+        : 3_000;
     const stop = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
 
@@ -321,7 +343,7 @@ function useCheckout(token: string, initial: Checkout | null) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [token, state]);
+  }, [token, state, locked]);
 
   // One failed request is common on a phone and needs no message.
   return { checkout, offline: failures > 1 };
