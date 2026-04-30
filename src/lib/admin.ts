@@ -83,6 +83,21 @@ export type Payment = {
   refunds: Refund[];
 };
 
+/** A provider that can take a method. */
+export type Route = {
+  provider: string;
+  /** New payments and new refunds may go there. */
+  payments: boolean;
+  refunds: boolean;
+  /** Without them, nothing can be switched on. */
+  has_credentials: boolean;
+  supports_refunds: boolean;
+  supports_partial_refunds: boolean;
+};
+
+/** The providers stand in the order in which new payments try them. */
+export type MethodSettings = { method: string; providers: Route[] };
+
 /** Calls /v1/admin as the admin of this request. */
 async function callAdmin(path: string, init?: RequestInit) {
   const token = (await cookies()).get(sessionCookie)?.value;

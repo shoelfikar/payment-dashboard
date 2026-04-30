@@ -12,6 +12,7 @@ The payment page for customers and the dashboard for admins of the Payment Orche
 | `/payments` | The list of payments, with filters for the status, the method, and the provider |
 | `/payments/<id>` | One payment with its attempts and refunds. An admin makes refunds here, and decides refunds with an unknown result |
 | `/reviews` | Money that did not settle an order. An admin refunds it, or closes it with a note |
+| `/providers` | The order of the providers for each method, and the switches for payments and refunds |
 | `/docs` | The documentation of the merchant API and the admin API |
 
 ## Develop
@@ -43,7 +44,9 @@ pnpm build
 
 **The payment page asks for the status every 3 seconds.** It asks every 30 seconds after the payment expired or when nothing can be paid, because money can still arrive. While OVO locks the payment, the page shows one countdown for the request on the phone and one for the lock.
 
-**The payment detail page marks what was never paid in a sandbox.** An attempt has the label "Belum diuji" if its provider and method have no recorded payment in the sandbox of that provider. The list is `untested` in `src/lib/labels.ts`.
+**The provider page saves every change at once.** A switch that cannot be used is disabled, and the reason stands below it.
+
+**Two pages mark what was never paid in a sandbox.** The payment detail page and the provider page show the label "Belum diuji" for them. It means that we have no recorded payment for that provider and method. The list is `untested` in `src/lib/labels.ts`.
 
 **A return from a wallet proves nothing.** Everyone who has the link can open `/pay/<token>/kembali`. The page says that the payment is paid only after `gateway-service` says so.
 
