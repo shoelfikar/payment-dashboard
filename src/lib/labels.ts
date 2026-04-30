@@ -57,8 +57,15 @@ const untested: Record<string, string[]> = {
   doku: ["qris"],
 };
 
-export const isUntested = (a: Attempt) =>
+export const isUntested = (a: Pick<Attempt, "provider" | "method">) =>
   Boolean(untested[a.provider]?.includes(a.method));
+
+/** Why refunds of a method cannot be switched on. */
+export const noRefunds = (method: string) =>
+  ({
+    va: "Virtual account tidak mendukung refund lewat API.",
+    ovo: "OVO sekali bayar tidak mendukung refund di sistem ini.",
+  })[method] ?? "Refund metode ini belum tersedia di provider ini.";
 
 /** What happened to an attempt, for an admin who looks into a problem. */
 export function explainAttempt(a: Attempt, payment: PaymentStatus): string {

@@ -29,11 +29,9 @@ import {
 const pages = [
   { segment: "payments", name: "Pembayaran", icon: ReceiptText },
   { segment: "reviews", name: "Tinjauan", icon: ClipboardList },
+  { segment: "providers", name: "Provider", icon: Plug },
 ];
-const planned = [
-  { name: "Provider", icon: Plug },
-  { name: "Audit log", icon: ScrollText },
-];
+const planned = [{ name: "Audit log", icon: ScrollText }];
 
 function Pages({ active }: { active?: string | null }) {
   const { setOpenMobile } = useSidebar();

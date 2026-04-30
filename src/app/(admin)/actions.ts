@@ -1,6 +1,11 @@
 "use server";
 
-import { postAdmin, type Refund } from "@/lib/admin";
+import {
+  postAdmin,
+  type MethodSettings,
+  type Refund,
+  type Route,
+} from "@/lib/admin";
 import { formatRupiah } from "@/lib/format";
 import { explainRefund } from "@/lib/labels";
 
@@ -21,6 +26,8 @@ const errors: Record<string, string> = {
   refund_not_ready: "Provider belum siap mengembalikan uang ini. Coba lagi sebentar.",
   refund_too_large: `Jumlahnya melebihi sisa yang bisa dikembalikan. ${reload}`,
   full_refund_only: "Provider ini hanya mengembalikan seluruh uangnya. Tulis jumlah penuhnya, lalu kirim lagi.",
+  refunds_off: "Refund untuk metode ini dimatikan di halaman Provider. Nyalakan lagi di sana, lalu kirim lagi.",
+  not_supported: "Provider ini belum bisa dinyalakan untuk metode itu. Muat ulang halaman untuk melihat alasannya.",
   not_refundable: "Uang ini tidak bisa dikembalikan dari sini.",
   handled_outside: "Admin lain sudah menangani uang ini di luar sistem.",
   idempotency_key_reused: `Refund dari formulir ini sudah dibuat dengan jumlah lain. ${reload}`,
@@ -79,4 +86,25 @@ export async function decideRefund(form: FormData): Promise<ActionResult> {
   );
   if (!res.ok) return explainError(res, "Keputusan belum tersimpan. Coba lagi sebentar.");
   return { done: "Keputusan dan catatannya tersimpan." };
+}
+
+/** Saves the order and the switches of one method. */
+export async function updateMethod(
+  method: string,
+  routes: Route[],
+): Promise<{ saved?: MethodSettings; error?: string }> {
+  const res = await postAdmin(`/methods/${encodeURIComponent(method)}`, {
+    providers: routes.map(({ provider, payments, refunds }) => ({
+      provider,
+      payments,
+      refunds,
+    })),
+  });
+  if (!res.ok) {
+    return explainError(
+      res,
+      "Perubahan ini mungkin belum tersimpan. Muat ulang halaman untuk memeriksanya.",
+    );
+  }
+  return { saved: await res.json() };
 }
