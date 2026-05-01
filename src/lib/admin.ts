@@ -48,6 +48,8 @@ export type Refund = {
   status: RefundStatus;
   created_at: string;
   reference_id: string;
+  /** Missing if the merchant asked for it. */
+  admin_id?: string;
   decision?: { admin_id: string; note: string; decided_at: string };
 };
 
