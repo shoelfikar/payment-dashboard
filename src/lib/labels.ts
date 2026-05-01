@@ -67,6 +67,15 @@ export const noRefunds = (method: string) =>
     ovo: "OVO sekali bayar tidak mendukung refund di sistem ini.",
   })[method] ?? "Refund metode ini belum tersedia di provider ini.";
 
+/** What happened to a credential. Its value is never known here. */
+export const credentialActions: Record<string, string> = {
+  added: "Ditambahkan",
+  replaced: "Diganti",
+  removed: "Dihapus",
+  kept: "Tetap sama",
+  stored: "Disimpan ulang, nilai lamanya tidak bisa dibaca",
+};
+
 /** What happened to an attempt, for an admin who looks into a problem. */
 export function explainAttempt(a: Attempt, payment: PaymentStatus): string {
   switch (a.status) {

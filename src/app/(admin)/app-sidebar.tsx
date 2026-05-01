@@ -30,8 +30,8 @@ const pages = [
   { segment: "payments", name: "Pembayaran", icon: ReceiptText },
   { segment: "reviews", name: "Tinjauan", icon: ClipboardList },
   { segment: "providers", name: "Provider", icon: Plug },
+  { segment: "audit-log", name: "Audit log", icon: ScrollText },
 ];
-const planned = [{ name: "Audit log", icon: ScrollText }];
 
 function Pages({ active }: { active?: string | null }) {
   const { setOpenMobile } = useSidebar();
@@ -71,20 +71,6 @@ export function AppSidebar() {
               <Suspense fallback={<Pages />}>
                 <ActivePages />
               </Suspense>
-              {planned.map(({ name, icon: Icon }) => (
-                <SidebarMenuItem key={name}>
-                  <SidebarMenuButton
-                    aria-disabled
-                    className="px-3 aria-disabled:opacity-75"
-                  >
-                    <Icon aria-hidden />
-                    {name}
-                    <span className="ml-auto rounded-full border border-current px-2 text-xs leading-5">
-                      Segera
-                    </span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
               <SidebarMenuItem>
                 {/* A full page load, because the styles of Scalar would stay
                     on the pages opened after it. */}
