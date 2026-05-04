@@ -13,6 +13,7 @@ The payment page for customers and the dashboard for admins of the Payment Orche
 | `/payments/<id>` | One payment with its attempts and refunds. An admin makes refunds here, and decides refunds with an unknown result |
 | `/reviews` | Money that did not settle an order. An admin refunds it, or closes it with a note |
 | `/providers` | The order of the providers for each method, and the switches for payments and refunds |
+| `/audit-log` | Who changed the settings and the credentials of the providers, with the old and the new values |
 | `/docs` | The documentation of the merchant API and the admin API |
 
 ## Develop

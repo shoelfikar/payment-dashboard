@@ -48,6 +48,8 @@ export type Refund = {
   status: RefundStatus;
   created_at: string;
   reference_id: string;
+  /** Missing if the merchant asked for it. */
+  admin_id?: string;
   decision?: { admin_id: string; note: string; decided_at: string };
 };
 
@@ -97,6 +99,29 @@ export type Route = {
 
 /** The providers stand in the order in which new payments try them. */
 export type MethodSettings = { method: string; providers: Route[] };
+
+/** What an admin can change about a provider. */
+export type Switches = Pick<Route, "provider" | "payments" | "refunds">;
+
+export type AuditLog = {
+  id: string;
+  created_at: string;
+  /** Both are missing for a change that was made on the server. */
+  admin_id?: string;
+  admin_email?: string;
+} & (
+  | {
+      type: "method_settings";
+      method: string;
+      old: Switches[];
+      new: Switches[];
+    }
+  | {
+      type: "credentials";
+      provider: string;
+      credentials: { name: string; action: string }[];
+    }
+);
 
 /** Calls /v1/admin as the admin of this request. */
 async function callAdmin(path: string, init?: RequestInit) {

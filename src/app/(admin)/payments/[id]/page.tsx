@@ -213,6 +213,7 @@ function RefundDetail({
         facts={[
           ["Dibuat", formatExact(f.created_at)],
           ["Reference ID", <Code key="r">{f.reference_id}</Code>],
+          f.admin_id && ["Diminta admin", <Code key="m">{f.admin_id}</Code>],
           f.decision && ["Diputuskan", formatExact(f.decision.decided_at)],
           f.decision && [
             "Diputuskan admin",
